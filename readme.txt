@@ -5,7 +5,7 @@ Tags: photo reviews, video reviews, product reviews, customer reviews, review im
 Requires at least: 6.4
 Tested up to: 7.2
 Requires PHP: 7.4
-Stable tag: 1.0.0
+Stable tag: 1.0.1
 Requires Plugins: woocommerce
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
@@ -81,6 +81,11 @@ Go to **WooCommerce > HDWebmobile > Photo & Video Reviews** to turn video upload
 3. The Photo & Video Reviews settings tab under WooCommerce > HDWebmobile.
 
 == Changelog ==
+
+= 1.0.1 =
+* Fix: the photos and videos attached to a review are now deleted when the review is deleted or marked as spam.
+* Declares compatibility with the WooCommerce Cart and Checkout blocks.
+* The WooCommerce > HDWebmobile page is now a card grid with one card per plugin; each card opens its own view, and the page's styles and scripts load only on that page.
 
 = 1.0.0 =
 * Initial release: photo/video upload field on the native WooCommerce review form, secure nonce+context-verified upload processing via wp_handle_upload(), configurable file count/size limits, thumbnail gallery and inline video display in the review list.
