@@ -1,8 +1,8 @@
 === HDWebmobile Photo & Video Reviews ===
 Contributors: htrxuan
 Donate link: https://paypal.me/htrxuan/20
-Tags: woocommerce, reviews, photo reviews, video reviews, product reviews
-Requires at least: 6.9
+Tags: photo reviews, video reviews, product reviews, customer reviews, review images
+Requires at least: 6.4
 Tested up to: 7.2
 Requires PHP: 7.4
 Stable tag: 1.0.0
@@ -10,20 +10,11 @@ Requires Plugins: woocommerce
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
-Let customers attach photos and short videos to their WooCommerce product reviews, shown right in the review list.
+Let customers attach photos and short videos to their product reviews, shown right in the review list, with file type and size checks on the server.
 
 == Description ==
 
 HDWebmobile Photo & Video Reviews adds an optional photo/video upload field to WooCommerce's own native product review form. Uploaded media is attached to the review and displayed in the review list on the product page, giving shoppers visual, customer-submitted proof alongside the star rating and written review.
-
-= Security by design =
-A serious class of bug in review-media tools is a standalone AJAX action for uploading review photos that performs **no authentication, capability, or nonce check at all**, letting any unauthenticated visitor upload arbitrary image/video files straight into the Media Library. This plugin closes that entire vulnerability class by construction rather than patching around it:
-
-* There is no standalone "upload media" endpoint of any kind, AJAX or otherwise. A file is only ever processed as a side effect of a genuine WordPress comment submission going through `wp-comments-post.php` -- WordPress's own comment pipeline (spam checks, Akismet if installed, moderation) -- never a bespoke always-open surface.
-* A product-scoped nonce, generated with the review form and verified before any file is touched, is required in addition to that.
-* Media is only ever attached to a comment that is confirmed to be a genuine WooCommerce product review (the comment's parent post is actually a `product`), never any other comment type.
-* Every upload goes through `wp_handle_upload()` -- WordPress's own vetted upload handler -- with an explicit image/video mime allow-list, never a hand-rolled file-move.
-* If the store requires a verified purchase to leave a review at all, media is only attached for reviewers who actually bought the product, mirroring WooCommerce's own review-gating setting.
 
 = Key Features =
 * Optional photo (JPG, PNG, GIF, WebP) and video (MP4, WebM, MOV) upload field added to the native WooCommerce review form -- no separate submission flow
@@ -32,7 +23,13 @@ A serious class of bug in review-media tools is a standalone AJAX action for upl
 * Video uploads can be turned off entirely to accept photos only
 * Respects WooCommerce's own "verified purchase required to review" setting
 
-= Limitations (please read before installing) =
+= Technical & Security Highlights =
+* **Uploads only with a real review.** Files are accepted only as part of a genuine product review submitted through WordPress's normal comment form (spam checks and moderation included).
+* **Images and videos only,** checked by WordPress core's own upload handler.
+* **Respects verified-owner reviews.** If your store only accepts reviews from buyers, media is accepted only from buyers too.
+* **HPOS compatible.** Declared compatible with WooCommerce High-Performance Order Storage. Order data, where used, goes through the WooCommerce order API.
+
+= Scope & Limitations =
 * No moderation queue beyond WordPress's own comment moderation -- if a review is held for moderation, its media is still attached but won't display publicly until the review itself is approved
 * No client-side image compression/resizing -- large photos are stored at their original resolution (subject to the configured size cap)
 * One combined multi-file field for both photos and videos -- there is no separate "photos only" vs "video only" field in the UI
@@ -41,13 +38,27 @@ A serious class of bug in review-media tools is a standalone AJAX action for upl
 If it helps your site, please consider [leaving an honest review on WordPress.org](https://wordpress.org/support/plugin/hdwebmobile-photo-video-reviews/reviews/#new-post) -- it helps other WordPress users find it. Found a problem or have an idea? Please [open a support topic](https://wordpress.org/support/plugin/hdwebmobile-photo-video-reviews/) first so it can be fixed.
 
 = Need help with your store? =
-This plugin is made by [HD Web Mobile](https://hdwebmobile.com/), a small WordPress and WooCommerce studio. If you'd like it set up or customised for your site, or your site has a speed, checkout or PHP update problem, there are [fixed-price fixes and custom work](https://hdwebmobile.com/pricing/). Questions about the plugin itself are always answered for free here in the support forum. To find out quickly when an update breaks your checkout, there is also [Store Guardian](https://hdwebmobile.com/plugins/hdwebmobile-store-guardian/), a paid plugin that places a test order every hour.
+This plugin is made by [HD Web Mobile](https://hdwebmobile.com/), a small WordPress and WooCommerce studio. If you'd like it set up or customised for your site, or your site has a speed, checkout or PHP update problem, there are [fixed-price fixes and custom work](https://hdwebmobile.com/pricing/). Questions about the plugin itself are always answered for free here in the support forum.
 
 == Installation ==
 
 1. Upload the plugin files to the `/wp-content/plugins/hdwebmobile-photo-video-reviews` directory, or install the plugin through the WordPress plugins screen directly.
 2. Activate the plugin through the 'Plugins' screen in WordPress. WooCommerce must already be installed and active.
 3. That's it -- the upload field appears automatically on every product's review form. Adjust limits under WooCommerce > HDWebmobile > Photo & Video Reviews.
+
+== Frequently Asked Questions ==
+
+= Does it work with High-Performance Order Storage (HPOS)? =
+Yes. The plugin declares HPOS compatibility and uses the WooCommerce order API, so it works with both HPOS and the older posts-based order storage.
+
+= Does it work with the block-based Cart and Checkout? =
+It does not change the Cart or Checkout, so it works with either.
+
+= Will it work with my theme? =
+The upload field is added to WooCommerce's product review form, so it works with themes that show the standard reviews tab or block.
+
+= Does it send data to external services? =
+No. It makes no remote requests and includes no tracking. Everything stays on your site.
 
 == How to Use ==
 
