@@ -46,6 +46,43 @@ final class HDPVR_Upload_Handler
     private function __construct()
     {
         add_action('comment_post', array($this, 'maybe_attach_media'), 20, 3);
+        // Remove a review's media when the review is permanently deleted or marked as spam.
+        add_action('delete_comment', array($this, 'purge_media'), 10, 1);
+        add_action('transition_comment_status', array($this, 'purge_media_on_spam'), 10, 3);
+    }
+
+    public function purge_media_on_spam($new_status, $old_status, $comment)
+    {
+        if ('spam' === $new_status && $comment instanceof \WP_Comment) {
+            $this->purge_media((int) $comment->comment_ID);
+        }
+    }
+
+    /**
+     * Permanently deletes the attachments this plugin stored for a review. Only touches
+     * attachments whose parent is the review's own product, i.e. files uploaded with it.
+     */
+    public function purge_media($comment_id)
+    {
+        $comment = get_comment($comment_id);
+        if (!$comment instanceof \WP_Comment) {
+            return;
+        }
+
+        $ids = get_comment_meta($comment->comment_ID, '_hdpvr_media_ids', true);
+        if (empty($ids) || !is_array($ids)) {
+            return;
+        }
+
+        $product_id = (int) $comment->comment_post_ID;
+        foreach (array_map('absint', $ids) as $attachment_id) {
+            $attachment = $attachment_id ? get_post($attachment_id) : null;
+            if ($attachment && 'attachment' === $attachment->post_type && (int) $attachment->post_parent === $product_id) {
+                wp_delete_attachment($attachment_id, true);
+            }
+        }
+
+        delete_comment_meta($comment->comment_ID, '_hdpvr_media_ids');
     }
 
     public static function nonce_field($product_id)
@@ -59,8 +96,8 @@ final class HDPVR_Upload_Handler
      */
     public function maybe_attach_media($comment_id, $comment_approved, $commentdata)
     {
-        if (false === $comment_approved) {
-            return; // Rejected as spam/duplicate by WordPress core -- never touch its files.
+        if (false === $comment_approved || 'spam' === $comment_approved || 'trash' === $comment_approved) {
+            return; // Rejected, or flagged as spam at submission -- never store its files.
         }
 
         $options = HDPVR_Admin::get_options();
